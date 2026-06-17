@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#b8860b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Frumento / Cereali</title>
+<style>
+  :root{--bg:#f3f0e8;--ink:#15130d;--bord:#15130d;--gray:#5a554a;--orange:#b8860b;--orange-d:#7a5a06;--green:#15673a;--red:#a81818;--blue:#0e3168;--minus:#8a8275}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.35;font-weight:600;padding:0 0 96px}
+  header{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;padding:10px 14px}
+  header h1{margin:0;font-size:18px;font-weight:900;letter-spacing:.3px}
+  .tabs{display:flex;gap:5px;margin-top:9px}
+  .tabs button{flex:1;padding:9px 3px;border:none;border-radius:8px;background:#43412f;color:#cfc8b2;font-weight:900;font-size:11.5px}
+  .tabs button.on{background:var(--orange);color:#fff}
+  .wrap{max-width:800px;margin:0 auto;padding:12px}
+  .page{display:none}.page.on{display:block}
+  .box{background:#fff;border:2.5px solid var(--bord);border-radius:12px;padding:13px;margin-bottom:13px}
+  h2{margin:0 0 10px;font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;color:var(--orange-d);border-bottom:2.5px solid var(--orange);padding-bottom:6px}
+  label{display:block;font-size:12.5px;font-weight:800;color:var(--gray);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+  input,select{width:100%;font-size:18px;font-weight:700;padding:11px;border:2.5px solid var(--bord);border-radius:9px;background:#fff;color:var(--ink);text-align:center}
+  input:focus,select:focus{outline:none;border-color:var(--orange)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .f{margin-bottom:9px}
+  .note{font-size:12.5px;color:var(--gray);font-weight:600;line-height:1.32;margin-top:6px}
+  .toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .toggle button{padding:11px;border:2.5px solid var(--bord);border-radius:9px;background:#efeadd;color:var(--ink);font-weight:900;font-size:14px}
+  .toggle button.on{background:var(--orange);color:#fff;border-color:var(--orange-d)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+  .chips button{flex:1;min-width:90px;padding:10px;border:2.5px solid var(--bord);border-radius:9px;background:#efeadd;color:var(--ink);font-weight:900;font-size:13px}
+  .chips button.on{background:var(--orange);color:#fff;border-color:var(--orange-d)}
+  .res{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1.5px dashed #ccc4ae;gap:10px}
+  .res:last-child{border-bottom:none}
+  .res .k{font-size:13px;font-weight:800;color:var(--gray)}
+  .res .v{font-size:21px;font-weight:900;color:var(--ink);text-align:right;white-space:nowrap}
+  .res.hi .v{font-size:25px;color:var(--orange-d)}
+  .res.green .v{color:var(--green)}.res.red .v{color:var(--red)}.res.blue .v{color:var(--blue)}
+  .final{background:var(--ink);border-color:var(--ink)}
+  .final h2{color:#f0d28a;border-color:var(--orange)}
+  .final .res .k{color:#cfc8b2}.final .res .v{color:#fff}
+  .final .res.tot .v{font-size:34px;color:#f0d28a}
+  .final .res{border-color:rgba(255,255,255,.14)}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{font-size:10.5px;text-transform:uppercase;color:var(--gray);font-weight:900;padding:5px 3px;border-bottom:2.5px solid var(--bord)}
+  td{padding:3px}
+  td input{padding:9px 3px;font-size:17px}
+  td.idx{text-align:center;font-weight:900;color:var(--gray);width:30px;font-size:14px}
+  .rowbtn{display:flex;gap:8px;margin-top:10px}
+  .rowbtn button{flex:1;padding:12px;border:2.5px solid var(--bord);border-radius:9px;background:#efeadd;font-weight:900;font-size:14px;color:var(--ink)}
+  .rowbtn button.add{background:var(--green);color:#fff;border-color:var(--green)}
+  .tabq table{font-size:12.5px}
+  .tabq td{text-align:center;border:1.5px solid #ccc4ae;padding:5px 3px;font-weight:700}
+  .tabq th{font-size:10px;padding:5px 3px}
+  .actrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .actrow button{padding:13px;border:2.5px solid var(--bord);border-radius:9px;font-weight:900;font-size:15px}
+  .actrow .sv{background:var(--orange);color:#fff;border-color:var(--orange-d)}
+  .actrow .nw{background:#efeadd;color:var(--ink)}
+  .gps{width:100%;margin-top:8px;padding:13px;border:2.5px solid var(--orange-d);border-radius:9px;background:var(--orange);color:#fff;font-weight:900;font-size:16px}
+  .mapsbtn{width:100%;margin-top:8px;padding:12px;border:2.5px solid var(--orange-d);border-radius:9px;background:#fff;color:var(--orange-d);font-weight:900;font-size:15px}
+  .arow{border:2.5px solid var(--bord);border-radius:10px;padding:11px 12px;background:#fff;margin-bottom:10px}
+  .arow.cur{border-color:var(--orange-d);background:#fbf3df}
+  .arow .atop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .arow .anome{font-size:17px;font-weight:900;color:var(--ink)}
+  .arow .acur{font-size:11px;font-weight:900;color:#fff;background:var(--orange-d);border-radius:6px;padding:3px 8px;white-space:nowrap}
+  .arow .ameta{font-size:13px;color:var(--gray);margin-top:4px;font-weight:700}
+  .arow .adate{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .arow .adate label{font-size:12px;margin:0}
+  .arow .adate input{flex:1;font-size:15px;font-weight:800;padding:8px}
+  .arow .maps{display:block;margin-top:9px;text-align:center;padding:11px;border:2px solid var(--orange-d);border-radius:8px;background:var(--orange);color:#fff;font-weight:900;font-size:14px;text-decoration:none}
+  .arow .abtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:9px}
+  .arow .abtn button{padding:10px 4px;border:2px solid var(--bord);border-radius:7px;font-weight:900;font-size:13px}
+  .arow .abtn .open{background:var(--orange);color:#fff;border-color:var(--orange-d)}
+  .arow .abtn .ren{background:#efeadd;color:var(--ink)}
+  .arow .abtn .del{background:#fff;color:var(--red);border-color:var(--red)}
+  .foot{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:2.5px solid var(--bord);padding:9px 12px;display:none;gap:9px}
+  .foot button{flex:1;padding:14px;border:none;border-radius:11px;font-weight:900;font-size:15px}
+  .foot .rst{background:#efeadd;color:var(--gray);flex:0 0 96px}
+  .foot .exp{background:var(--orange);color:#fff}
+  .owner{text-align:center;font-size:11px;color:#9a948a;padding:14px 12px 28px;font-weight:800;letter-spacing:.4px}
+  .big-in{font-size:24px;font-weight:900;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌾 FRUMENTO / CEREALI — campo</h1>
+  <div class="tabs">
+    <button id="tb1" class="on" onclick="tab(1)">PERIZIA</button>
+    <button id="tb2" onclick="tab(2)">GRANDINE</button>
+    <button id="tb3" onclick="tab(3)">VENTO F.</button>
+    <button id="tb4" onclick="tab(4)">TABELLE</button>
+    <button id="tb5" onclick="tab(5)">ARCH.</button>
+  </div>
+</header>
+
+<!-- PERIZIA -->
+<div class="wrap page on" id="p1">
+  <div class="actrow">
+    <button class="sv" onclick="salvaPerizia()">💾 Salva perizia</button>
+    <button class="nw" onclick="nuovaPerizia()">+ Nuova</button>
+  </div>
+
+  <div class="box">
+    <h2>Luogo perizia</h2>
+    <div class="toggle">
+      <button id="loc_coord" class="on" onclick="setLocType('coord')">Coordinate</button>
+      <button id="loc_fm" onclick="setLocType('fm')">Dati</button>
+    </div>
+    <div id="loc_coord_box" style="margin-top:8px">
+      <div class="g2">
+        <div class="f"><label>Latitudine</label><input id="loc_lat" type="number" inputmode="decimal" oninput="recompute()" placeholder="es. 45.5412"></div>
+        <div class="f"><label>Longitudine</label><input id="loc_lon" type="number" inputmode="decimal" oninput="recompute()" placeholder="es. 10.2167"></div>
+      </div>
+      <button class="gps" onclick="getGPS()">📍 Prendi posizione</button>
+      <button class="mapsbtn" onclick="openMapsForm()">🗺️ Apri su Google Maps</button>
+      <div class="note" id="loc_gps_msg" style="margin-top:6px">Acquisisce le coordinate dal GPS (4 decimali). Richiede GPS attivo e permesso posizione.</div>
+    </div>
+    <div id="loc_fm_box" style="display:none;margin-top:8px">
+      <div class="f"><label>Numero certificato</label><input id="dat_cert" type="text" oninput="recompute()" placeholder="es. 460079191" style="text-align:left"></div>
+      <div class="f"><label>Data perizia</label><input id="dat_data" type="date" oninput="recompute()"></div>
+      <div class="f"><label>Nome assicurato</label><input id="dat_assic" type="text" oninput="recompute()" placeholder="es. Rossi Mario" style="text-align:left"></div>
+      <div class="f"><label>Partita</label><input id="dat_part" type="text" oninput="recompute()" placeholder="es. 1" style="text-align:left"></div>
+      <div class="g2">
+        <div class="f"><label>Specie</label>
+          <select id="dat_specie" onchange="recompute()" style="text-align:left">
+            <option value="">—</option><option>Frumento tenero</option><option>Frumento duro</option>
+            <option>Orzo</option><option>Avena</option><option>Triticale</option><option>Segale</option>
+          </select></div>
+        <div class="f"><label>Varietà</label><input id="dat_var" type="text" oninput="recompute()" placeholder="varietà" style="text-align:left"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Fase all'evento</label><input id="dat_fase_ev" type="text" oninput="recompute()" placeholder="es. Spigatura" style="text-align:left"></div>
+        <div class="f"><label>Fase alla perizia</label><input id="dat_fase_pe" type="text" oninput="recompute()" placeholder="es. Mat. cerosa" style="text-align:left"></div>
+      </div>
+      <div class="f"><label>Luogo / Foglio Mappale</label><input id="loc_foglio" type="text" oninput="recompute()" placeholder="comune, oppure Fg. 12 Mapp. 345" style="text-align:left"></div>
+      <div class="f"><label>Periti</label><input id="dat_periti" type="text" oninput="recompute()" placeholder="nome dei periti" style="text-align:left"></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>1 · Produzione potenziale</h2>
+    <div class="g2">
+      <div class="f"><label>Superficie (ha)</label><input id="sup" type="number" inputmode="decimal" oninput="recompute()"></div>
+      <div class="f"><label>Spighe per m²</label><input id="spighe_mq" type="number" inputmode="decimal" oninput="recompute()"></div>
+    </div>
+    <div class="g2">
+      <div class="f"><label>N° spighe conteggiate</label><input id="n_spighe" type="number" inputmode="numeric" oninput="recompute()" placeholder="es. 10"></div>
+      <div class="f"><label>N° cariossidi campione</label><input id="n_car" type="number" inputmode="numeric" oninput="recompute()" placeholder="es. 420"></div>
+    </div>
+    <div class="f"><label>Peso 1000 semi stimato (g)</label><input id="p1000" type="number" inputmode="decimal" oninput="recompute()" placeholder="es. 42"></div>
+    <div class="res"><span class="k">Spiga media (cariossidi/spiga)</span><span class="v" id="r_spm">—</span></div>
+    <div class="res"><span class="k">Cariossidi / m²</span><span class="v" id="r_carmq">—</span></div>
+    <div class="res"><span class="k">Peso cariossidi (kg/m²)</span><span class="v" id="r_kgmq">—</span></div>
+    <div class="res hi"><span class="k">Produzione potenziale</span><span class="v" id="r_pot" style="font-size:16px;white-space:normal">—</span></div>
+    <div class="f" style="margin-top:10px"><label>Potenziale confermato dal perito (q.li per PARTITA) — opzionale</label><input id="pot_conf" type="number" inputmode="decimal" oninput="recompute()" placeholder="= potenziale calcolata"></div>
+  </div>
+
+  <div class="box">
+    <h2>2 · Liquidazione</h2>
+    <div class="toggle" style="margin-bottom:8px">
+      <button id="uA_part" class="on" onclick="setUnitA('part')">Dato a partita</button>
+      <button id="uA_ha" onclick="setUnitA('ha')">Dato a q.li/ha</button>
+    </div>
+    <div class="f"><label id="lbA">Produzione assicurata (q.li per PARTITA)</label><input id="assic" type="number" inputmode="decimal" oninput="recompute()"></div>
+    <div class="res blue"><span class="k">Assicurata (A)</span><span class="v" id="r_A" style="font-size:15px;white-space:normal">—</span></div>
+    <div class="f" style="margin-top:8px"><label>Danni irrisarcibili — eventi NON in garanzia (%)</label><input id="irris" type="number" inputmode="decimal" oninput="recompute()" placeholder="0"></div>
+    <div class="note">Danno grandine (Z) dalla scheda GRANDINE · danno vento forte dalla scheda VENTO F. Gli altri eventi si applicano sul residuo dopo la grandine.</div>
+    <div class="res" style="margin-top:6px"><span class="k">Danno grandine (Z)</span><span class="v red" id="r_Z">0 %</span></div>
+    <div class="res"><span class="k">Danno altri eventi · vento forte (P)</span><span class="v" id="r_P">0 %</span></div>
+    <div class="res"><span class="k">% totale danno applicata (G)</span><span class="v" id="r_G">0 %</span></div>
+    <div class="res green"><span class="k">Produzione risarcibile (H)</span><span class="v" id="r_H" style="font-size:16px;white-space:normal">—</span></div>
+    <div class="res"><span class="k">Produzione ottenibile (I)</span><span class="v" id="r_I" style="font-size:16px;white-space:normal">—</span></div>
+    <div class="res"><span class="k">Produzione mancante (J)</span><span class="v" id="r_J" style="font-size:16px;white-space:normal">—</span></div>
+  </div>
+
+  <div class="box">
+    <h2>3 · Qualità</h2>
+    <div class="toggle" style="margin-bottom:8px">
+      <button id="tq_A" class="on" onclick="setTabQ('A')">Tab. A</button>
+      <button id="tq_C" onclick="setTabQ('C')">Tab. C</button>
+    </div>
+    <div class="res"><span class="k">Perdita di granella (% danno quantità L)</span><span class="v" id="r_perd">0 %</span></div>
+    <div class="f" style="margin-top:6px"><label>Coefficiente qualità (K) — da tabella, modificabile</label><input id="coeffK" type="number" inputmode="decimal" oninput="markKmanual();recompute()" placeholder="0"></div>
+    <div class="note" id="qnote">Suggerito dalla tabella in base alla perdita di granella. Puoi modificarlo a mano.</div>
+  </div>
+
+  <div class="box final">
+    <h2>Risultato</h2>
+    <div class="res"><span class="k">Danno quantità (L)</span><span class="v" id="r_L">0 %</span></div>
+    <div class="res"><span class="k">di cui Grandine</span><span class="v" id="r_Lg">0 %</span></div>
+    <div class="res"><span class="k">di cui Altri eventi</span><span class="v" id="r_La">0 %</span></div>
+    <div class="res"><span class="k">Danno qualità residuato (M)</span><span class="v" id="r_M">0 %</span></div>
+    <div class="res tot"><span class="k">DANNO TOTALE</span><span class="v" id="r_tot">—</span></div>
+    <div class="note" style="color:#cfc8b2">Percentuali al lordo di franchigia. Verificare soglia/franchigia di contratto.</div>
+  </div>
+</div>
+
+<!-- GRANDINE -->
+<div class="wrap page" id="p2">
+  <div class="box">
+    <h2>Danno grandine</h2>
+    <div class="f"><label>Spiga di riferimento — cariossidi (= spiga media)</label>
+      <input id="rif" class="big-in" type="number" inputmode="decimal" oninput="markRif();recompute()" placeholder="auto da potenziale"></div>
+    <div class="note">Impostata una volta. Per ogni culmo scrivi il valore che ti detta il collega. Scegli cosa rilevi:</div>
+    <div class="chips">
+      <button id="gc_m" class="on" onclick="toggleGC('m')">Mancanti</button>
+      <button id="gc_u" onclick="toggleGC('u')">Uncinate %</button>
+      <button id="gc_l" onclick="toggleGC('l')">Lesioni %</button>
+    </div>
+    <div style="overflow-x:auto;margin:0 -3px">
+      <table><thead><tr id="grhead"></tr></thead><tbody id="grbody"></tbody></table>
+    </div>
+    <div class="rowbtn">
+      <button class="add" onclick="addGr()">+ Aggiungi culmo</button>
+      <button onclick="delGr()">− Rimuovi</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="res"><span class="k">N° culmi letti</span><span class="v" id="r_nc">0</span></div>
+      <div class="res"><span class="k">% cariossidi perse (U)</span><span class="v" id="r_U">0</span></div>
+      <div class="res"><span class="k">% uncinate su residuo (W)</span><span class="v" id="r_W">0</span></div>
+      <div class="res"><span class="k">% lesioni su residuo (Y)</span><span class="v" id="r_Y">0</span></div>
+      <div class="res hi red"><span class="k">DANNO GRANDINE (Z)</span><span class="v" id="r_Zg">0 %</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- VENTO FORTE -->
+<div class="wrap page" id="p3">
+  <div class="box">
+    <h2>Vento forte — altre avversità</h2>
+    <div class="note" style="margin-bottom:8px">Per ogni pianta scrivi la % di danno su 1°, 2° e 3° culmo (lascia vuoto se non rilevato). I culmi secondari pesano meno secondo la differenza rispetto alla primaria.</div>
+    <div class="g3">
+      <div class="f"><label>Diff. 2° culmo (%)</label><input id="vf_d2" type="number" inputmode="decimal" oninput="recompute()" placeholder="es. 30"></div>
+      <div class="f"><label>Diff. 3° culmo (%)</label><input id="vf_d3" type="number" inputmode="decimal" oninput="recompute()" placeholder="es. 45"></div>
+      <div class="f"><label>% partita interess.</label><input id="vf_part" type="number" inputmode="decimal" oninput="recompute()" placeholder="100"></div>
+    </div>
+    <div style="overflow-x:auto;margin:0 -3px">
+      <table><thead><tr><th>#</th><th>1° culmo %</th><th>2° culmo %</th><th>3° culmo %</th></tr></thead><tbody id="vfbody"></tbody></table>
+    </div>
+    <div class="rowbtn">
+      <button class="add" onclick="addVf()">+ Aggiungi pianta</button>
+      <button onclick="delVf()">− Rimuovi</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="res"><span class="k">Media 1° culmo</span><span class="v" id="r_m1">0 %</span></div>
+      <div class="res"><span class="k">Media 2° culmo</span><span class="v" id="r_m2">0 %</span></div>
+      <div class="res"><span class="k">Media 3° culmo</span><span class="v" id="r_m3">0 %</span></div>
+      <div class="res hi"><span class="k">Danno medio campione (S)</span><span class="v" id="r_S">0 %</span></div>
+      <div class="res red"><span class="k">Danno altre avversità (S − grandine)</span><span class="v" id="r_aa">0 %</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TABELLE -->
+<div class="wrap page" id="p4">
+  <div class="box tabq">
+    <h2>Tabelle qualità contrattuali</h2>
+    <div class="note" style="margin-bottom:8px">Coefficiente massimo di danno di qualità sul prodotto residuo, in base alla percentuale di perdita di granella. Avversità Grandine.</div>
+    <b>Tab. A</b>
+    <div style="overflow-x:auto;margin:6px 0 14px">
+      <table><thead><tr><th>perdita %</th><th>0</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th><th>60</th><th>70</th><th>80/100</th></tr></thead>
+      <tbody><tr><td>coeff.</td><td>0</td><td>4</td><td>8</td><td>12</td><td>16</td><td>20</td><td>24</td><td>28</td><td>32</td></tr></tbody></table>
+    </div>
+    <b>Tab. C</b>
+    <div style="overflow-x:auto;margin:6px 0 0">
+      <table><thead><tr><th>perdita %</th><th>0</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th><th>60</th><th>70</th><th>80/100</th></tr></thead>
+      <tbody><tr><td>coeff.</td><td>0</td><td>6</td><td>12</td><td>18</td><td>24</td><td>30</td><td>36</td><td>42</td><td>48</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ARCHIVIO -->
+<div class="wrap page" id="p5">
+  <div class="box">
+    <h2>Perizie salvate</h2>
+    <div class="note">Premi "Salva perizia" nella pagina PERIZIA per archiviare quella in corso. Restano sul dispositivo, offline, finche non le elimini.</div>
+    <div id="archlist"></div>
+  </div>
+</div>
+
+<div class="foot">
+  <button class="rst" onclick="resetAll()">Azzera</button>
+  <button class="exp" onclick="exportTxt()">⬇ Salva .txt</button>
+</div>
+
+<div class="owner">Proprietà di Stefano Zanardini · cod. 7313</div>
+
+<script>
+const TAB={A:[0,4,8,12,16,20,24,28,32], C:[0,6,12,18,24,30,36,42,48]};
+let gr=Array.from({length:15},()=>({m:'',u:'',l:''}));
+let GCOLS={m:true,u:false,l:false};
+let vf=Array.from({length:15},()=>({c1:'',c2:'',c3:''}));
+let UNITA='part', TABQ='A', LOCTYPE='coord', CURID=null, K_MANUAL=false, RIF_MANUAL=false;
+const WORKKEY='grano_work_v2', ARCHKEY='grano_arch_v2';
+
+function nv(id){const e=document.getElementById(id);if(!e)return 0;const v=parseFloat((e.value||'').toString().replace(',','.'));return isNaN(v)?0:v;}
+function p(x){const v=parseFloat((''+x).replace(',','.'));return isNaN(v)?0:v;}
+function f(v,d=2){return (isFinite(v)?v:0).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setT(id,t){const e=document.getElementById(id);if(e)e.textContent=t;}
+
+function tab(n){for(let i=1;i<=5;i++){document.getElementById('p'+i).classList.toggle('on',i===n);document.getElementById('tb'+i).classList.toggle('on',i===n);}
+  document.querySelector('.foot').style.display=(n===1)?'flex':'none';}
+
+function setUnitA(u){UNITA=u;
+  document.getElementById('uA_part').classList.toggle('on',u==='part');
+  document.getElementById('uA_ha').classList.toggle('on',u==='ha');
+  setT('lbA',u==='part'?'Produzione assicurata (q.li per PARTITA)':'Produzione assicurata (q.li/ha)');
+  recompute();}
+function setTabQ(t){TABQ=t;document.getElementById('tq_A').classList.toggle('on',t==='A');document.getElementById('tq_C').classList.toggle('on',t==='C');recompute();}
+function markKmanual(){K_MANUAL=true;}
+function markRif(){RIF_MANUAL=true;}
+
+/* ===== GRANDINE ===== */
+function toggleGC(k){GCOLS[k]=!GCOLS[k];if(!GCOLS.m&&!GCOLS.u&&!GCOLS.l)GCOLS[k]=true;
+  document.getElementById('gc_'+k).classList.toggle('on',GCOLS[k]);renderGr();recompute();}
+function renderGr(){
+  const head=document.getElementById('grhead');
+  let h='<th>#</th>'; if(GCOLS.m)h+='<th>Mancanti</th>'; if(GCOLS.u)h+='<th>Uncinate %</th>'; if(GCOLS.l)h+='<th>Lesioni %</th>';
+  head.innerHTML=h;
+  const tb=document.getElementById('grbody');tb.innerHTML='';
+  gr.forEach(function(c,i){const tr=document.createElement('tr');
+    let r='<td class="idx">'+(i+1)+'</td>';
+    if(GCOLS.m)r+='<td><input type="number" inputmode="decimal" value="'+c.m+'" oninput="setGr('+i+',\'m\',this.value)"></td>';
+    if(GCOLS.u)r+='<td><input type="number" inputmode="decimal" value="'+c.u+'" oninput="setGr('+i+',\'u\',this.value)"></td>';
+    if(GCOLS.l)r+='<td><input type="number" inputmode="decimal" value="'+c.l+'" oninput="setGr('+i+',\'l\',this.value)"></td>';
+    tr.innerHTML=r;tb.appendChild(tr);});}
+function setGr(i,k,v){gr[i][k]=v;recompute();}
+function addGr(){gr.push({m:'',u:'',l:''});renderGr();recompute();}
+function delGr(){if(gr.length>0){gr.pop();renderGr();recompute();}}
+
+/* ===== VENTO FORTE ===== */
+function renderVf(){const tb=document.getElementById('vfbody');tb.innerHTML='';
+  vf.forEach(function(c,i){const tr=document.createElement('tr');
+    tr.innerHTML='<td class="idx">'+(i+1)+'</td>'+
+      '<td><input type="number" inputmode="decimal" value="'+c.c1+'" oninput="setVf('+i+',\'c1\',this.value)"></td>'+
+      '<td><input type="number" inputmode="decimal" value="'+c.c2+'" oninput="setVf('+i+',\'c2\',this.value)"></td>'+
+      '<td><input type="number" inputmode="decimal" value="'+c.c3+'" oninput="setVf('+i+',\'c3\',this.value)"></td>';
+    tb.appendChild(tr);});}
+function setVf(i,k,v){vf[i][k]=v;recompute();}
+function addVf(){vf.push({c1:'',c2:'',c3:''});renderVf();recompute();}
+function delVf(){if(vf.length>0){vf.pop();renderVf();recompute();}}
+
+/* ===== motore (verificato sui bollettini reali) ===== */
+function calcGrandine(rif){
+  let sm=0,su=0,sl=0,n=0;
+  gr.forEach(function(c){
+    const has=(c.m!==''||c.u!==''||c.l!=='');
+    if(has){n++; sm+=p(c.m); su+=p(c.u); sl+=p(c.l);}
+  });
+  const U = (rif>0&&n>0)?(sm/(n*rif))*100:0;
+  const W = n>0?(su/n)*((100-U)/100):0;
+  const Y = n>0?(sl/n)*((100-(U+W))/100):0;
+  let Z=U+W+Y; if(Z>100)Z=100;
+  return {n:n,U:U,W:W,Y:Y,Z:Z};
+}
+function calcVF(d2,d3){
+  let s1=0,n1=0,s2=0,n2=0,s3=0,n3=0;
+  vf.forEach(function(r){
+    if(r.c1!==''){s1+=p(r.c1);n1++;}
+    if(r.c2!==''){s2+=p(r.c2);n2++;}
+    if(r.c3!==''){s3+=p(r.c3);n3++;}
+  });
+  const f2=1-d2/100, f3=1-d3/100;
+  const num=s1 + s2*f2 + s3*f3;
+  const den=n1 + n2*f2 + n3*f3;
+  const S=den>0?num/den:0;
+  return {S:S,m1:n1?s1/n1:0,m2:n2?s2/n2:0,m3:n3?s3/n3:0};
+}
+
+function recompute(){
+  const sup=nv('sup');
+  // potenziale
+  const A_mq=nv('spighe_mq'), B=nv('n_spighe'), C=nv('n_car'), E=nv('p1000');
+  const spm=B>0?C/B:0;
+  const carMq=spm*A_mq, kgMq=((E/1000)*carMq)/1000, qHaCalc=kgMq*100;
+  // riferimento grandine = spiga media (auto)
+  if(!RIF_MANUAL){const re=document.getElementById('rif');re.value=spm>0?f(spm,0):'';}
+  const rif=nv('rif');
+  setT('r_spm', spm>0?f(spm,1):'—');
+  setT('r_carmq', carMq>0?f(carMq,0):'—');
+  setT('r_kgmq', kgMq>0?f(kgMq,3):'—');
+  // potenziale: confermato dal perito = q.li PARTITA
+  const potPart = nv('pot_conf')>0 ? nv('pot_conf') : qHaCalc*sup;
+  const potHa = sup>0 ? potPart/sup : qHaCalc;
+  setT('r_pot', (qHaCalc>0||nv('pot_conf')>0)?(f(potHa,2)+' q.li/ha · '+f(potPart,2)+' q.li partita'):'—');
+
+  // assicurata (unità)
+  const rawA=nv('assic');
+  const A_part=(UNITA==='part')?rawA:rawA*sup;
+  const A_ha=(UNITA==='part')?(sup>0?rawA/sup:0):rawA;
+  let aStr='—';
+  if(rawA>0){ if(UNITA==='part') aStr=f(rawA,2)+' q.li'+(sup>0?(' · '+f(A_ha,2)+' q.li/ha'):'');
+              else aStr=f(rawA,2)+' q.li/ha'+(sup>0?(' · '+f(A_part,2)+' q.li'):''); }
+  setT('r_A',aStr);
+
+  // grandine
+  const G_=calcGrandine(rif);
+  setT('r_nc',G_.n); setT('r_U',f(G_.U,1)); setT('r_W',f(G_.W,1)); setT('r_Y',f(G_.Y,1));
+  setT('r_Zg',f(G_.Z,1)+' %'); setT('r_Z',f(G_.Z,1)+' %');
+  const Z=G_.Z;
+
+  // vento forte
+  const d2=nv('vf_d2'), d3=nv('vf_d3');
+  const VF=calcVF(d2,d3);
+  setT('r_m1',f(VF.m1,1)+' %'); setT('r_m2',f(VF.m2,1)+' %'); setT('r_m3',f(VF.m3,1)+' %');
+  setT('r_S',f(VF.S,1)+' %');
+  setT('r_aa',f(Math.max(0,VF.S-Z),1)+' %');
+  const partVF=document.getElementById('vf_part').value===''?100:nv('vf_part');
+  const P = VF.S*(partVF/100);                 // = L48 (E56 x partita /100)
+  const Gtot=Math.min(100, Z + P*((100-Z)/100));
+  setT('r_P',f(P,1)+' %');
+  setT('r_G',f(Gtot,1)+' %');
+
+  // risarcibile / ottenibile / mancante (partita)
+  const irr=nv('irris');
+  const D_part=potPart*(100-irr)/100;
+  const H_part = A_part>0 ? Math.min(A_part,D_part) : D_part;
+  const I_part=D_part*(100-Gtot)/100;
+  const J_part=Math.max(0,H_part-I_part);
+  const dual=function(part){if(part<=0)return '—';return f(part,2)+' q.li'+(sup>0?(' · '+f(part/sup,2)+' q.li/ha'):'');};
+  setT('r_H', H_part>0?dual(H_part):'—');
+  setT('r_I', I_part>0?dual(I_part):'—');
+  setT('r_J', dual(J_part));
+
+  // % danno quantità
+  const L = H_part>0 ? (J_part/H_part)*100 : 0;
+  const Lg = Gtot>0 ? (Z/Gtot)*L : 0;
+  const La = Gtot>0 ? (1-(Z/Gtot))*L : 0;
+  setT('r_perd',f(L,1)+' %'); setT('r_L',f(L,1)+' %'); setT('r_Lg',f(Lg,1)+' %'); setT('r_La',f(La,1)+' %');
+
+  // qualità
+  const band=Math.min(8, Math.round(L/10));
+  const Ksug=TAB[TABQ][band];
+  if(!K_MANUAL){document.getElementById('coeffK').value=Ksug;}
+  setT('qnote','Tabella '+TABQ+': perdita ~'+(band*10)+(band===8?'/100':'')+'% → coeff. '+Ksug+(K_MANUAL?' (modificato a mano).':' (suggerito).'));
+  const K=nv('coeffK');
+  const M=K*(100-L)/100;
+  setT('r_M',f(M,1)+' %');
+  const tot=Math.round(L)+Math.round(M);
+  setT('r_tot',(potHa>0)?(tot+' %'):'—');
+
+  saveWork();
+}
+
+/* ===== luogo / GPS ===== */
+function setLocType(t){LOCTYPE=t;
+  document.getElementById('loc_coord').classList.toggle('on',t==='coord');
+  document.getElementById('loc_fm').classList.toggle('on',t==='fm');
+  document.getElementById('loc_coord_box').style.display=(t==='coord')?'block':'none';
+  document.getElementById('loc_fm_box').style.display=(t==='fm')?'block':'none';
+  saveWork();}
+function getGPS(){const msg=document.getElementById('loc_gps_msg');
+  if(!('geolocation' in navigator)){msg.textContent='GPS non disponibile su questo dispositivo.';return;}
+  msg.textContent='Rilevamento posizione in corso...';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    document.getElementById('loc_lat').value=pos.coords.latitude.toFixed(4);
+    document.getElementById('loc_lon').value=pos.coords.longitude.toFixed(4);
+    msg.textContent='Posizione acquisita ('+new Date().toLocaleTimeString('it-IT')+').';recompute();
+  },function(err){msg.textContent='Posizione non ottenuta: '+(err.code===1?'permesso negato.':'riprova all\'aperto con GPS attivo.');},
+  {enableHighAccuracy:true,timeout:12000,maximumAge:0});}
+function geoLat(){return (document.getElementById('loc_lat').value||'').trim();}
+function geoLon(){return (document.getElementById('loc_lon').value||'').trim();}
+function openMapsForm(){const la=geoLat(),lo=geoLon();
+  if(la&&lo){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(la+','+lo),'_blank');}
+  else{alert('Inserisci o acquisisci prima le coordinate.');}}
+function locLabel(){if(LOCTYPE==='fm'){const fg=(document.getElementById('loc_foglio').value||'').trim();return fg||'(luogo n.d.)';}
+  const la=geoLat(),lo=geoLon();return (la&&lo)?(la+', '+lo):'(luogo n.d.)';}
+function geoOf(e){if(e.lat&&e.lon)return e.lat+','+e.lon;
+  const m=(''+(e.loc||'')).match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);return m?(m[1]+','+m[2]):'';}
+
+/* ===== stato / autosave ===== */
+function getCalcState(){const inp={};document.querySelectorAll('input[id],select[id]').forEach(e=>inp[e.id]=e.value);
+  return {inp:inp,gr:gr,gcols:GCOLS,vf:vf,UNITA:UNITA,TABQ:TABQ,loctype:LOCTYPE,kman:K_MANUAL,rman:RIF_MANUAL};}
+function applyCalcState(st){
+  if(Array.isArray(st.gr)&&st.gr.length)gr=st.gr;
+  if(st.gcols)GCOLS=st.gcols;
+  if(Array.isArray(st.vf)&&st.vf.length)vf=st.vf;
+  if(st.UNITA)UNITA=st.UNITA; if(st.TABQ)TABQ=st.TABQ; if(st.loctype)LOCTYPE=st.loctype;
+  K_MANUAL=!!st.kman; RIF_MANUAL=!!st.rman;
+  if(st.inp)Object.keys(st.inp).forEach(id=>{const e=document.getElementById(id);if(e&&st.inp[id]!=null)e.value=st.inp[id];});
+  renderGr();renderVf();
+  document.getElementById('tq_A').classList.toggle('on',TABQ==='A');document.getElementById('tq_C').classList.toggle('on',TABQ==='C');
+  ['m','u','l'].forEach(k=>document.getElementById('gc_'+k).classList.toggle('on',!!GCOLS[k]));
+  setLocType(LOCTYPE);setUnitA(UNITA);}
+function saveWork(){try{localStorage.setItem(WORKKEY,JSON.stringify({st:getCalcState(),curid:CURID}));}catch(e){}}
+function loadWork(){try{const raw=localStorage.getItem(WORKKEY);if(!raw)return;
+  const o=JSON.parse(raw);if(typeof o.curid!=='undefined')CURID=o.curid;
+  if(o.st){if(Array.isArray(o.st.gr)&&o.st.gr.length)gr=o.st.gr; if(o.st.gcols)GCOLS=o.st.gcols;
+    if(Array.isArray(o.st.vf)&&o.st.vf.length)vf=o.st.vf;
+    if(o.st.UNITA)UNITA=o.st.UNITA;if(o.st.TABQ)TABQ=o.st.TABQ;if(o.st.loctype)LOCTYPE=o.st.loctype;K_MANUAL=!!o.st.kman;RIF_MANUAL=!!o.st.rman;
+    if(o.st.inp)Object.keys(o.st.inp).forEach(id=>{const e=document.getElementById(id);if(e&&o.st.inp[id]!=null)e.value=o.st.inp[id];});}
+}catch(e){}}
+
+/* ===== archivio ===== */
+function loadArch(){try{const r=localStorage.getItem(ARCHKEY);return r?JSON.parse(r):[];}catch(e){return[];}}
+function storeArch(a){try{localStorage.setItem(ARCHKEY,JSON.stringify(a));}catch(e){}}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function itDate(iso){if(!iso)return '';const x=(''+iso).split('-');return x.length===3?(x[2]+'/'+x[1]+'/'+x[0]):iso;}
+function dannoTxt(){return (document.getElementById('r_tot').textContent||'').replace('—','');}
+function salvaPerizia(){const a=loadArch();
+  if(CURID){const e=a.find(x=>x.id===CURID);
+    if(e){e.st=getCalcState();e.loc=locLabel();e.lat=geoLat();e.lon=geoLon();e.danno=dannoTxt();storeArch(a);renderArch();alert('Perizia aggiornata in archivio.');return;}}
+  const assicNm=(document.getElementById('dat_assic').value||'').trim();
+  const dperiz=(document.getElementById('dat_data').value||todayISO());
+  const dft=(assicNm||'Perizia')+' - '+itDate(dperiz);
+  const name=prompt('Nome perizia:',dft);if(name===null)return;
+  const id='g'+Date.now();
+  a.unshift({id:id,name:(name||dft),date:dperiz,loc:locLabel(),lat:geoLat(),lon:geoLon(),danno:dannoTxt(),st:getCalcState()});
+  CURID=id;storeArch(a);saveWork();renderArch();alert('Perizia salvata in archivio.');}
+function nuovaPerizia(){if(!confirm('Iniziare una NUOVA perizia? I dati in corso non salvati in archivio andranno persi.'))return;
+  CURID=null;resetForm();saveWork();tab(1);}
+function aprePerizia(id){const a=loadArch();const e=a.find(x=>x.id===id);if(!e)return;CURID=id;applyCalcState(e.st);saveWork();renderArch();tab(1);}
+function rinominaPerizia(id){const a=loadArch();const e=a.find(x=>x.id===id);if(!e)return;const n=prompt('Nuovo nome:',e.name);if(n===null)return;e.name=(n||e.name);storeArch(a);renderArch();}
+function dataPerizia(id,v){const a=loadArch();const e=a.find(x=>x.id===id);if(!e)return;e.date=v;storeArch(a);renderArch();}
+function eliminaPerizia(id){if(!confirm('Eliminare questa perizia dall\'archivio?'))return;let a=loadArch().filter(x=>x.id!==id);storeArch(a);if(CURID===id)CURID=null;saveWork();renderArch();}
+function esc(s){return (''+s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function renderArch(){const box=document.getElementById('archlist');if(!box)return;const a=loadArch();box.innerHTML='';
+  if(!a.length){box.innerHTML='<div class="note">Nessuna perizia salvata.</div>';return;}
+  a.forEach(function(e){const d=document.createElement('div');d.className='arow'+(e.id===CURID?' cur':'');
+    d.innerHTML='<div class="atop"><span class="anome">'+esc(e.name||'')+'</span>'+(e.id===CURID?'<span class="acur">in uso</span>':'')+'</div>'+
+      '<div class="ameta">\u{1F4CD} '+esc(e.loc||'-')+(e.danno?(' \u00B7 danno tot. '+esc(e.danno)):'')+'</div>'+
+      (geoOf(e)?('<a class="maps" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(geoOf(e))+'" target="_blank" rel="noopener">\u{1F5FA}\uFE0F Apri su Google Maps</a>'):'')+
+      '<div class="adate"><label>Data</label><input type="date" value="'+esc(e.date||'')+'" onchange="dataPerizia(\''+e.id+'\',this.value)"></div>'+
+      '<div class="abtn"><button class="open" onclick="aprePerizia(\''+e.id+'\')">Apri</button>'+
+      '<button class="ren" onclick="rinominaPerizia(\''+e.id+'\')">Rinomina</button>'+
+      '<button class="del" onclick="eliminaPerizia(\''+e.id+'\')">Elimina</button></div>';
+    box.appendChild(d);});}
+
+/* ===== reset / export ===== */
+function resetForm(){
+  ['sup','spighe_mq','n_spighe','n_car','p1000','pot_conf','assic','irris','coeffK','rif',
+   'vf_d2','vf_d3','vf_part','loc_lat','loc_lon','loc_foglio','dat_cert','dat_assic','dat_part','dat_var','dat_fase_ev','dat_fase_pe','dat_periti'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  const sp=document.getElementById('dat_specie');if(sp)sp.value='';
+  const dd=document.getElementById('dat_data');if(dd)dd.value=todayISO();
+  gr=Array.from({length:15},()=>({m:'',u:'',l:''}));
+  vf=Array.from({length:15},()=>({c1:'',c2:'',c3:''}));
+  GCOLS={m:true,u:false,l:false};K_MANUAL=false;RIF_MANUAL=false;
+  ['m','u','l'].forEach(k=>document.getElementById('gc_'+k).classList.toggle('on',!!GCOLS[k]));
+  renderGr();renderVf();recompute();}
+function resetAll(){if(!confirm('Azzerare la perizia in corso? (l\'archivio resta)'))return;CURID=null;resetForm();saveWork();}
+
+function asciiFix(s){return s
+  .replace(/\u2192/g,'->').replace(/\u2014/g,'-').replace(/\u2013/g,'-').replace(/\u00B7/g,'|').replace(/\u00B2/g,'2')
+  .replace(/[\u00E0\u00E1\u00E2]/g,"a'").replace(/[\u00E8\u00E9\u00EA]/g,"e'").replace(/[\u00EC\u00ED]/g,"i'").replace(/[\u00F2\u00F3]/g,"o'").replace(/[\u00F9\u00FA]/g,"u'")
+  .replace(/[\u00C0\u00C1\u00C2]/g,"A'").replace(/[\u00C8\u00C9]/g,"E'").replace(/\u2019/g,"'").replace(/\u{1F33E}/gu,'')
+  .replace(/[^\x00-\x7F]/g,'');}
+function exportTxt(){
+  const g=id=>{const e=document.getElementById(id);return e?e.value:'';};
+  const t=id=>{const e=document.getElementById(id);return e?e.textContent:'';};
+  const L=['=== PERIZIA FRUMENTO / CEREALI A PAGLIA ===','Export: '+new Date().toLocaleString('it-IT'),'',
+    'Certificato n.: '+(g('dat_cert')||'-'),
+    'Data perizia: '+(itDate(g('dat_data'))||'-'),
+    'Assicurato: '+(g('dat_assic')||'-'),
+    'Partita: '+(g('dat_part')||'-'),
+    'Specie: '+(g('dat_specie')||'-')+'  Varieta: '+(g('dat_var')||'-'),
+    'Fase evento: '+(g('dat_fase_ev')||'-')+'  Fase perizia: '+(g('dat_fase_pe')||'-'),
+    'Luogo/Foglio: '+(g('loc_foglio')||'-'),
+    'Perito/i: '+(g('dat_periti')||'-'),
+    'Coordinate: '+((g('loc_lat')&&g('loc_lon'))?(g('loc_lat')+', '+g('loc_lon')):'-'),'',
+    '--- PRODUZIONE POTENZIALE ---',
+    'Superficie: '+(g('sup')||'-')+' ha',
+    'Spighe/m2: '+(g('spighe_mq')||'-')+'  Spighe cont.: '+(g('n_spighe')||'-')+'  Cariossidi camp.: '+(g('n_car')||'-'),
+    'Spiga media: '+t('r_spm')+'  Peso 1000 semi: '+(g('p1000')||'-')+' g',
+    'Cariossidi/m2: '+t('r_carmq')+'  kg/m2: '+t('r_kgmq'),
+    'Produzione potenziale: '+t('r_pot'),
+    'Potenziale confermato perito (partita): '+(g('pot_conf')||'(calcolata)'),'',
+    '--- DANNO GRANDINE ---',
+    'Spiga di riferimento: '+(g('rif')||'-')+'  N. culmi: '+t('r_nc'),
+    '% cariossidi perse (U): '+t('r_U')+'  uncinate (W): '+t('r_W')+'  lesioni (Y): '+t('r_Y'),
+    'DANNO GRANDINE (Z): '+t('r_Zg'),'',
+    '--- VENTO FORTE / ALTRE AVVERSITA ---',
+    'Diff. 2deg: '+(g('vf_d2')||'0')+'%  Diff. 3deg: '+(g('vf_d3')||'0')+'%  % partita: '+(g('vf_part')||'100'),
+    'Media 1deg: '+t('r_m1')+'  2deg: '+t('r_m2')+'  3deg: '+t('r_m3'),
+    'Danno medio campione (S): '+t('r_S')+'  Danno altre avversita: '+t('r_aa'),'',
+    '--- LIQUIDAZIONE ---',
+    'Assicurata (A): '+t('r_A'),
+    'Danni irrisarcibili: '+(g('irris')||'0')+' %',
+    'Danno grandine (Z): '+t('r_Z')+'  Vento forte (P): '+t('r_P')+'  % totale (G): '+t('r_G'),
+    'Produzione risarcibile (H): '+t('r_H'),
+    'Produzione ottenibile (I): '+t('r_I'),
+    'Produzione mancante (J): '+t('r_J'),'',
+    '--- QUALITA ---',
+    'Tabella: Tab. '+TABQ+'  Coeff. qualita (K): '+(g('coeffK')||'0'),'',
+    '--- RISULTATO ---',
+    'Danno quantita (L): '+t('r_L')+'  (Grandine '+t('r_Lg')+' / Altri '+t('r_La')+')',
+    'Danno qualita residuato (M): '+t('r_M'),
+    'DANNO TOTALE: '+t('r_tot'),'',
+    'App di proprieta di Zanardini Stefano - cod. 7313'];
+  const fnAss=((g('dat_assic')||'perizia').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,''))||'perizia';
+  const fnData=(g('dat_data')||todayISO()).replace(/-/g,'');
+  const blob=new Blob([asciiFix(L.join('\n'))],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perizia_'+fnAss+'_'+fnData+'.txt';a.click();
+}
+
+/* ===== init ===== */
+loadWork();renderGr();renderVf();
+['m','u','l'].forEach(k=>document.getElementById('gc_'+k).classList.toggle('on',!!GCOLS[k]));
+setLocType(LOCTYPE);setUnitA(UNITA);
+document.getElementById('tq_A').classList.toggle('on',TABQ==='A');document.getElementById('tq_C').classList.toggle('on',TABQ==='C');
+var _dd0=document.getElementById('dat_data');if(_dd0&&!_dd0.value)_dd0.value=todayISO();
+renderArch();recompute();
+document.querySelector('.foot').style.display='flex';
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body>
+</html>
